@@ -18,7 +18,7 @@ from parse_statsbomb_data import (
 )
 
 
-def check_data_advalibility(
+def check_data_availability(
     check_csv: bool = False,
     check_parquet: bool = False,
     check_all_seasons: bool = True
@@ -123,12 +123,12 @@ if __name__ == "__main__":
             "files, or the `.parquet` files."
         )
     elif csv_flag is True:
-        check_data_advalibility(
+        check_data_availability(
             check_csv=True,
             check_all_seasons=check_all_seasons
         )
     elif parquet_flag is True:
-        check_data_advalibility(
+        check_data_availability(
             check_parquet=True,
             check_all_seasons=check_all_seasons
         )

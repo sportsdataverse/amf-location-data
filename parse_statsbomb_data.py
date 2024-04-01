@@ -226,7 +226,10 @@ def parse_statsbomb_amf_tracking_data(json_data: dict):
             position_code = player["player"]["position_code"]
             player_name = player["player"]["name"]
             player_jersey_number = player["player"]["jersey_number"]
-            gsis_player_id = player["player"]["gsis_player_id"]
+            try:
+                gsis_player_id = player["player"]["gsis_player_id"]
+            except:
+                gsis_player_id = None
             on_camera_ratio = player["on_camera_ratio"]
 
             row_df = pd.DataFrame(player["steps"])
@@ -410,7 +413,7 @@ def get_statsbomb_tracking_data(season: int):
 
 if __name__ == "__main__":
     print("starting up")
-    for i in range(2018, 2024):
+    for i in range(2016, 2017):
         get_statsbomb_tracking_data(i)
 
     # get_statsbomb_tracking_data(2019)
