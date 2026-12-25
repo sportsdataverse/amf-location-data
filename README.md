@@ -1,28 +1,61 @@
-# amf-location-data <img alt="StatsBombPython_Lock" src="https://github.com/sportsdataverse/amf-location-data/blob/main/statsbomb_color_positive_logo.jpg" align="right" height="40"/>
+# **amf-location-data** <a href='https://py.sportsdataverse.org'><img alt="sportsdataverse-py logo" src='https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/docs/static/img/sdv-py-logo.png' align="right" width="20%" min-width="100px"/></a>
 
-This is a data repository that parses StatsBomb's high-frequency tracking data found in the [`statsbomb/amf-open-data`](https://github.com/statsbomb/amf-open-data) GitHub repository into a table format similar to datasets seen in the NFL Big Data Bowl (BDB).
+**StatsBomb's open football tracking data as one table per game, 30 frames a second.**
 
-## Datasets
+<!-- badges: start -->
 
-If you want to view the resulting `.csv` files, go to the [Tracking Data - CSV](https://github.com/sportsdataverse/amf-location-data/releases/tag/amf_tracking_csv) release to view all games currently parsed as a `.csv` file.
+[![parquet](https://img.shields.io/github/actions/workflow/status/sportsdataverse/amf-location-data/update_statsbomb_data_parquet.yml?branch=main&label=parquet&logo=github&style=for-the-badge)](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_parquet.yml?query=branch%3Amain)
+[![csv](https://img.shields.io/github/actions/workflow/status/sportsdataverse/amf-location-data/update_statsbomb_data_csv.yml?branch=main&label=csv&logo=github&style=for-the-badge)](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_csv.yml?query=branch%3Amain)
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-blue.svg?style=for-the-badge)](https://github.com/sportsdataverse/amf-location-data/blob/main/LICENSE)
+[![Contributors](https://img.shields.io/github/contributors/sportsdataverse/amf-location-data?style=for-the-badge)](https://github.com/sportsdataverse/amf-location-data/graphs/contributors)
+[![GitHub stars](https://img.shields.io/github/stars/sportsdataverse/amf-location-data?logo=github&style=for-the-badge)](https://github.com/sportsdataverse/amf-location-data)
+[![X Follow](https://img.shields.io/twitter/follow/SportsDataverse?color=blue&label=%40SportsDataverse&logo=x&style=for-the-badge)](https://x.com/SportsDataverse)
 
-If you want to view the resulting `.parquet` files, go to the [Tracking Data - Parquet](https://github.com/sportsdataverse/amf-location-data/releases/tag/amf_tracking_parquet) release to view all games currently parsed as a `.parquet` file.
+<!-- badges: end -->
 
-> **Note**: The resulting `.parquet` files are significantly smaller than an equivalent `.csv` file. If you can, download a game's `.parquet` file instead of that game's `.csv` file.
+This repository turns the player tracking data that StatsBomb shares in
+[amf-open-data](https://github.com/statsbomb/amf-open-data) into flat tables, one file per NFL game. The layout is close to
+the NFL Big Data Bowl files, with 30 frames a second instead of 10.
 
-## Column Names
+**StatsBomb's terms apply.** Use of this data is bound by the
+[StatsBomb Public Data User Agreement](https://github.com/statsbomb/amf-open-data/blob/main/LICENSE.pdf). Read it before you
+publish anything made from these files.
 
-Most columns follow the naming/data conventions present in the StatsBomb's full tracking dictionary, which can be accessed (through this link)[https://github.com/statsbomb/amf-open-data/blob/main/doc/full_tracking_dictionary.pdf].
+## **Pipeline diagram**
 
-Here is a full list of columns that can be found in either a `.csv` or `.parquet` file from this GitHub repository. Each row is a player's location in a specific frame.
+```mermaid
+flowchart LR
+    S[statsbomb/amf-open-data] --> C[check_data_advalibility.py]
+    C -->|a game with no file| P[parse_statsbomb_data.py]
+    P --> F[statsbomb/ on the runner]
+    F --> R1[amf_tracking_parquet release]
+    F --> R2[amf_tracking_csv release]
+```
+
+## **What it produces**
+
+| Release | One file per game | Notes |
+|---|---|---|
+| [amf_tracking_parquet](https://github.com/sportsdataverse/amf-location-data/releases/tag/amf_tracking_parquet) | `{game_id}.parquet` | Much smaller; use this one if you can |
+| [amf_tracking_csv](https://github.com/sportsdataverse/amf-location-data/releases/tag/amf_tracking_csv) | `{game_id}.csv` | The same rows as text |
+
+- `{game_id}` is the nflverse id, such as `2020_04_LAC_TB`.
+- Each row is one player in one frame. The files have 45 columns.
+- The last check for new games ran on November 18, 2024.
+
+### **Columns**
+
+Most columns follow the names in StatsBomb's own
+[tracking dictionary](https://github.com/statsbomb/amf-open-data/blob/main/doc/full_tracking_dictionary.pdf). Each row is
+one player's location in one frame, in both the `.parquet` and the `.csv` files.
 
 | c_name   | c_datatype | c_description   | c_example   |
 | -- | -- | -- | -- |
-| season   | int   | The NFL season this play/frame occured in.   | `2020`   |
+| season   | int   | The NFL season this play/frame occurred in.   | `2020`   |
 | season_id   | int   | Statsbomb's unique identifier for the season this play is from.   | `90`   |
 | season_name   | str   | Statsbomb's name for this specific season.   | `"2020/2021"`   |
 | game_id   | int   | Statsbomb's unique identifier for the game this play is from.   | `1503728`   |
-| nfl_game_id   | str   | The NFL GSIS unique identifier for the game this play is occuring in.   | `"2020_04_LAC_TB"`   |
+| nfl_game_id   | str   | The NFL GSIS unique identifier for the game this play is occurring in.   | `"2020_04_LAC_TB"`   |
 | nfl_old_game_id   | int   | An older game ID system used by NFL GSIS. Only here for compatibility reasons, and if you can, use `[nfl_game_id]` instead.   | `2020100407`   |
 | competition_id   | int   | Statsbomb's unique identifier for the league this play is from.   | `1409`   |
 | competition_name   | str   | The name of the leauge this play is from.   | `"NFL"`, `"NCAA"`   |
@@ -64,11 +97,140 @@ Here is a full list of columns that can be found in either a `.csv` or `.parquet
 | player_orientation   | float   | The orientation of the player, in degrees, where 0° is facing positive Y.   | `338.4046896`   |
 | player_direction   | float   | The direction the player is traveling, in degrees, where 0° is facing positive Y.   | `336.037511`   |
 
-## Other Notes
+## **Usage**
 
-The usage of this data is still bound by the [StatsBomb Public Data User Agreement](https://github.com/statsbomb/amf-open-data/blob/main/LICENSE.pdf). Please ensure that the usage of data from this and the [`statsbomb/amf-open-data`](https://github.com/statsbomb/amf-open-data) GitHub repositories follows this User Agreement.
+### **Load a game**
 
-## License
+```python
+import pandas as pd
+
+url = (
+    "https://github.com/sportsdataverse/amf-location-data/releases/download/"
+    "amf_tracking_parquet/2020_04_LAC_TB.parquet"
+)
+game = pd.read_parquet(url)
+game.shape
+# (698639, 45)
+```
+
+### **Parse the missing games yourself**
+
+```sh
+pip install pandas pyarrow requests tqdm bs4 lxml
+python check_data_advalibility.py -parquet   # or -csv
+```
+
+The script looks for each game in the release and parses only the ones that are missing, into `statsbomb/`. It checks
+every season on days 1 to 8 of a month, and one season picked at random on other days. It uploads nothing.
+
+## **Repository layout**
+
+<!-- BEGIN GENERATED: layout -->
+
+```
+amf-location-data/
+```
+
+<!-- END GENERATED: layout -->
+
+There are no data folders: everything sits at the top level, and the tables are in the releases. `column_descriptors.csv`
+lists every column. The workflows are in `.github/workflows/`.
+
+## **Reports & explainers**
+
+- [column_descriptors.csv](column_descriptors.csv): the column table above, as a file.
+- [StatsBomb's tracking dictionary](https://github.com/statsbomb/amf-open-data/blob/main/doc/full_tracking_dictionary.pdf):
+  the source's own description of its data.
+
+<!-- BEGIN GENERATED: reports -->
+
+| Report | What it is | Last updated |
+|---|---|---|
+| _none yet_ | — | — |
+
+<!-- END GENERATED: reports -->
+
+## **Automation & status**
+
+Two workflows, one for each format, are set to run every day at 07:59 UTC and upload new games to the releases. They also
+run on a push or pull request to `main`, so put `[skip ci]` in the commit message of a change that should not start them.
+
+<!-- BEGIN GENERATED: status -->
+
+| workflow | schedule | last run |
+|---|---|---|
+| [![update_statsbomb_data_csv.yml](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_csv.yml/badge.svg)](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_csv.yml) | daily 07:59 UTC | never run |
+| [![update_statsbomb_data_parquet.yml](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_parquet.yml/badge.svg)](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_parquet.yml) | daily 07:59 UTC | never run |
+
+<!-- END GENERATED: status -->
+
+## **Consumers**
+
+No SportsDataverse package loads these files. Read them from the releases, as above.
+
+Related repositories: [statsbomb/amf-open-data](https://github.com/statsbomb/amf-open-data), the source.
+
+## **Stage inventory**
+
+| Script | What it does |
+|---|---|
+| `check_data_advalibility.py` | Finds games with no release file and has them parsed |
+| `parse_statsbomb_data.py` | Reads one game from StatsBomb and builds the table |
+
+## **Maintainer setup**
+
+The scripts need Python 3.12 and the packages above. Reading needs no key. The upload runs only in the workflows, which
+write to this repository's releases with the token GitHub gives them.
+
+## **The SportsDataverse**
+
+`amf-location-data` is part of the [SportsDataverse](https://sportsdataverse.org/), a set of
+open-source packages for sports data. It holds the tracking files in this repository's own releases.
+
+| Package | Sport / Scope |
+|---|---|
+| [**cfbfastR**](https://cfbfastR.sportsdataverse.org/) | College football |
+| [**hoopR**](https://hoopR.sportsdataverse.org/) | Men's basketball (NBA and NCAA) |
+| [**wehoop**](https://wehoop.sportsdataverse.org/) | Women's basketball (WNBA and NCAA) |
+| [**fastRhockey**](https://fastRhockey.sportsdataverse.org/) | Hockey (NHL and PWHL) |
+| [**baseballr**](https://billpetti.github.io/baseballr/) | Baseball (MLB, MiLB, NCAA) |
+| [**softballR**](https://github.com/sportsdataverse/softballR) | College softball |
+| [**oddsapiR**](https://oddsapiR.sportsdataverse.org/) | Sports betting odds |
+| [**recruitR**](https://recruitR.sportsdataverse.org/) | College football recruiting |
+| [**usfootballR**](https://usfootballR.sportsdataverse.org/) | US soccer |
+| [**cfbseedR**](https://cfbseedR.sportsdataverse.org/) · [**cfb4th**](https://cfb4th.sportsdataverse.org/) | CFB playoff simulation · fourth-down decisions |
+| [**cfbplotR**](https://cfbplotR.sportsdataverse.org/) · [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) · [**sportyR**](https://sportyR.sportsdataverse.org/) | Logos, colors, tables · playing surfaces |
+| [**sportsdataverse-R**](https://r.sportsdataverse.org/) | Umbrella R metapackage |
+| [**sportsdataverse-py**](https://py.sportsdataverse.org/) · [**sportsdataverse.js**](https://js.sportsdataverse.org/) | Python and Node.js |
+
+See the full ecosystem at [sportsdataverse.org](https://sportsdataverse.org/).
+
+## **Follow the [SportsDataverse](https://x.com/SportsDataverse) on X and star this repo**
+
+[![X Follow](https://img.shields.io/twitter/follow/SportsDataverse?color=blue&label=%40SportsDataverse&logo=x&style=for-the-badge)](https://x.com/SportsDataverse)
+
+[![GitHub stars](https://img.shields.io/github/stars/sportsdataverse/amf-location-data.svg?color=eee&logo=github&style=for-the-badge&label=Star%20amf--location--data&maxAge=2592000)](https://github.com/sportsdataverse/amf-location-data)
+
+## **Our Authors**
+
+- [Saiem Gilani](https://x.com/saiemgilani)
+  <a href="https://x.com/saiemgilani" target="blank"><img src="https://img.shields.io/twitter/follow/saiemgilani?color=blue&label=%40saiemgilani&logo=x&style=for-the-badge" alt="@saiemgilani" /></a>
+  <a href="https://github.com/saiemgilani" target="blank"><img src="https://img.shields.io/github/followers/saiemgilani?color=eee&logo=Github&style=for-the-badge" alt="@saiemgilani" /></a>
+
+## **Citations**
+
+To cite this data in publications, please use:
+
+```bibtex
+@misc{amf_location_data,
+  author = {Gilani, Saiem},
+  title = {amf-location-data: football tracking data for the SportsDataverse},
+  url = {https://github.com/sportsdataverse/amf-location-data},
+  year = {2026}
+}
+```
+
+## **License**
 
 The data in this repository and its releases is licensed under the [Creative Commons Attribution 4.0 International license (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/); see [LICENSE](LICENSE). You may share and adapt SportsDataverse's part of it for any purpose, including commercially, as long as you give credit. Suggested credit: "Data: SportsDataverse (sportsdataverse.org), CC BY 4.0."
 
