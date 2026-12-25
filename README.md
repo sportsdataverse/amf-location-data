@@ -159,8 +159,8 @@ run on a push or pull request to `main`, so put `[skip ci]` in the commit messag
 
 | workflow | schedule | last run |
 |---|---|---|
-| [![update_statsbomb_data_csv.yml](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_csv.yml/badge.svg)](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_csv.yml) | daily 07:59 UTC | never run |
-| [![update_statsbomb_data_parquet.yml](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_parquet.yml/badge.svg)](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_parquet.yml) | daily 07:59 UTC | never run |
+| [![update_statsbomb_data_csv.yml](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_csv.yml/badge.svg)](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_csv.yml) | daily 07:59 UTC | no recent run |
+| [![update_statsbomb_data_parquet.yml](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_parquet.yml/badge.svg)](https://github.com/sportsdataverse/amf-location-data/actions/workflows/update_statsbomb_data_parquet.yml) | daily 07:59 UTC | no recent run |
 
 <!-- END GENERATED: status -->
 
